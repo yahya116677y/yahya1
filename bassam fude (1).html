@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>بسام فيود - النسخة الكاملة الشغالة 100%</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap');
+        body { background-color: #000814; color: white; font-family: 'Cairo', sans-serif; margin: 0; padding-bottom: 100px; overflow-y: auto; }
+        #setup-screen { position: fixed; width: 100%; height: 100%; background: #001d3d; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .setup-card { background: #003566; padding: 40px; border-radius: 20px; border: 4px solid #ffc300; text-align: center; }
+        input { padding: 15px; font-size: 20px; border-radius: 10px; border: none; margin: 10px; width: 300px; text-align: center; font-family: 'Cairo'; }
+        .score-fixed { position: fixed; top: 10px; width: 210px; padding: 10px; border-radius: 15px; border: 3px solid #fff; z-index: 999; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.8); }
+        #score-right { right: 20px; background: #003566; border-color: #ffc300; }
+        #score-left { left: 20px; background: #600; border-color: #ffc300; }
+        .score-val { font-size: 45px; font-weight: 900; display: block; line-height: 1; margin-bottom: 5px; }
+        .team-label { font-size: 16px; color: #ffc300; font-weight: bold; display: block; margin-bottom: 5px; }
+        .wrong-container { display: flex; justify-content: center; gap: 5px; margin-bottom: 8px; }
+        .x-mark { width: 35px; height: 35px; background: #333; border: 2px solid #666; color: #666; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; border-radius: 5px; cursor: pointer; }
+        .x-mark.active { background: #d00000; border-color: #fff; color: #fff; box-shadow: 0 0 10px #ff0000; }
+        .transfer-btn { background: #ffc300; color: #000; border: none; padding: 5px 10px; font-size: 12px; font-weight: 900; border-radius: 5px; cursor: pointer; width: 100%; }
+        .container { max-width: 850px; margin: 220px auto 20px auto; padding: 20px; }
+        .header { background: linear-gradient(#d00000, #9d0208); padding: 10px; margin-bottom: 20px; border-radius: 15px; border: 2px solid #ffc300; text-align: center; }
+        .header h1 { margin: 0; font-size: 35px; text-shadow: 2px 2px #000; color: #ffc300; }
+        .question-box { background: #003566; padding: 25px; border-radius: 15px; font-size: 30px; font-weight: 900; margin-bottom: 30px; border: 3px solid #ffc300; text-align: center; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .answer-slot { perspective: 1000px; height: 110px; cursor: pointer; }
+        .card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .revealed .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 2px solid #ffc300; }
+        .card-front { background: linear-gradient(#00509d, #002952); font-size: 35px; font-weight: 900; color: #ffc300; }
+        .card-back { background: #fdf0d5; color: #003049; transform: rotateY(180deg); font-size: 18px; font-weight: 900; flex-direction: column; }
+        .point-btns { display: none; gap: 8px; margin-top: 5px; }
+        .revealed .point-btns { display: flex; }
+        .btn-add { font-size: 12px; padding: 4px 8px; border: none; border-radius: 5px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; }
+        .btn-r { background: #003566; color: white; }
+        .btn-l { background: #600; color: white; }
+        .nav-controls { margin-top: 50px; display: flex; justify-content: center; gap: 15px; }
+        .nav-btn { background: #ffc300; color: #000; border: none; padding: 15px 45px; font-size: 20px; font-weight: 900; border-radius: 50px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div id="setup-screen">
+    <div class="setup-card">
+        <h1>بسام فيود</h1>
+        <input type="text" id="t-right-in" placeholder="فريق اليمين">
+        <input type="text" id="t-left-in" placeholder="فريق اليسار">
+        <br><br>
+        <button class="nav-btn" onclick="startGame()">ابدأ اللعبة 🔥</button>
+    </div>
+</div>
+
+<div id="score-right" class="score-fixed">
+    <span class="team-label" id="label-right">اليمين</span>
+    <span class="score-val" id="val-right">0</span>
+    <div class="wrong-container">
+        <div class="x-mark" onclick="toggleX(this)">X</div>
+        <div class="x-mark" onclick="toggleX(this)">X</div>
+        <div class="x-mark" onclick="toggleX(this)">X</div>
+    </div>
+    <button class="transfer-btn" onclick="transferPoints('R')">🔄 تحويل لليسار</button>
+</div>
+
+<div id="score-left" class="score-fixed">
+    <span class="team-label" id="label-left">اليسار</span>
+    <span class="score-val" id="val-left">0</span>
+    <div class="wrong-container">
+        <div class="x-mark" onclick="toggleX(this)">X</div>
+        <div class="x-mark" onclick="toggleX(this)">X</div>
+        <div class="x-mark" onclick="toggleX(this)">X</div>
+    </div>
+    <button class="transfer-btn" onclick="transferPoints('L')">🔄 تحويل لليمين</button>
+</div>
+
+<div class="container">
+    <div class="header"><h1>بسام فيود</h1></div>
+    <div class="question-box" id="q-text">السؤال</div>
+    <div class="grid" id="ans-grid"></div>
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="prevQ()">السابق</button>
+        <button class="nav-btn" onclick="nextQ()">التالي</button>
+    </div>
+</div>
+
+<script>
+    let scoreR = 0, scoreL = 0, currentIdx = 0, nameR = "", nameL = "";
+
+    const questions = [
+        { q: "1. شيء دايم يضيع في البيت؟", a: [["ريموت التلفزيون", 40], ["مفاتيح السيارة", 25], ["الشاحن", 15], ["فردة الشراب", 10], ["نظارة", 5], ["الجوال", 5]] },
+        { q: "2. كلمة تقولها الأم إذا لقت الشيء الضايع؟", a: [["لو إنه ديدب عضك", 45], ["وش ذا اللي قدامك؟", 20], ["والله لو أقوم له", 15], ["ما تفتح عينك؟", 10], ["تحسبني شغالة؟", 5], ["ضاع ولقيته", 5]] },
+        { q: "3. شيء يسويه الواحد إذا علق الريموت؟", a: [["تصقعه في يدك", 40], ["تعض البطارية", 20], ["تضغط بقوة", 15], ["تقرب من الشاشة", 10], ["تنفخ فيه", 10], ["تغير مكانه", 5]] },
+        { q: "4. شيء تلقاه في شنطة السيارة دايم؟", a: [["عفش كشتة", 30], ["كرتون موية", 25], ["واير اشتراك", 15], ["غبار/فاضية", 10], ["حذاء رياضي", 10], ["عدة تصليح", 10]] },
+        { q: "5. أكثر شيء يطلبه الأبناء من أبوهم؟", a: [["فلوس/عيدية", 50], ["نطلع مطعم", 15], ["أبي السيارة", 15], ["شاحن جوال", 10], ["سافر بنا", 5], ["اشتر لي جوال", 5]] },
+        { q: "6. شيء موجود في كل صالة بيت سعودي؟", a: [["تلفزيون", 35], ["كنب", 25], ["سفرة قهوة", 15], ["علبة مناديل", 10], ["مبخرة", 10], ["شاحن مشبوك", 5]] },
+        { q: "7. شيء تحطه في الثلاجة وماحد ياكله؟", a: [["بقايا مطعم", 40], ["ليمون ناشف", 15], ["علبة صلصة", 15], ["دواء/فيتامين", 10], ["خبز يابس", 10], ["مخلل", 5]] },
+        { q: "8. أكثر شيء يضيع في شنطة الحرمة؟", a: [["الروج", 30], ["المفاتيح", 25], ["الجوال", 15], ["الفلوس", 10], ["علك", 10], ["مناديل", 10]] },
+        { q: "9. شيء مستحيل تسويه وأنت لحالك في البيت؟", a: [["تلبس زين", 30], ["تسوي ذبيحة", 25], ["تسولف بصوت", 20], ["تفتح الباب", 10], ["ترقص", 10], ["تخاف", 5]] },
+        { q: "10. أكبر مخاوف الناس في البيت؟", a: [["حرامي", 35], ["جني", 25], ["حريقة", 15], ["صرصور طائر", 10], ["انقطاع كهرباء", 10], ["غرق", 5]] },
+        { q: "11. أشهر كذبة في الطريق للجمعة؟", a: [["عند الإشارة", 40], ["أدور موقف", 20], ["خمس دقايق عندك", 15], ["توني طالع", 10], ["عند اللفة", 10], ["مافي زحمة", 5]] },
+        { q: "12. شيء يسويه الواحد أول ما يقوم من النوم؟", a: [["يشوف الجوال", 50], ["يغسل وجهه", 15], ["يشرب موية", 10], ["يتمدد ويتمغط", 10], ["يصلي", 10], ["يسكر المنبه", 5]] },
+        { q: "13. شيء تسويه بالسيارة عند الإشارة؟", a: [["تشوف الجوال", 40], ["تعدل المراية", 15], ["تطالع الناس", 15], ["تسمع شيلات", 10], ["تنظف خشمك", 10], ["تغير المحطة", 10]] },
+        { q: "14. أشهر عذر للتأخر عن الدوام؟", a: [["زحمة الطريق", 40], ["حادث مروري", 20], ["راحت علي نومة", 15], ["السيارة خربت", 10], ["عيالي مرضى", 10], ["ما لقيت موقف", 5]] },
+        { q: "15. مكان تروح له إذا ضاقت بك الوسيعه؟", a: [["البر/النفود", 35], ["البحر", 25], ["السطح", 15], ["السيارة", 15], ["النوم", 5], ["المسجد", 5]] },
+        { q: "16. شيء يخليك تعصب في الشارع؟", a: [["واحد يسقط عليك", 40], ["واحد ماشي بطيء", 20], ["اللي ما يدق إشارة", 15], ["زحمة مالها داعي", 10], ["اللي يكبس لك", 10], ["جوال بيده", 5]] },
+        { q: "17. أول شيء تسويه إذا دخلت فندق؟", a: [["ترمي نفسك ع السرير", 40], ["تشوف الحمام", 15], ["تفتح الشباك", 15], ["تطلب الواي فاي", 15], ["تفتح الثلاجة", 10], ["تصوّر سناب", 5]] },
+        { q: "18. شيء يخليك تحس بالبرد؟", a: [["المكيف", 40], ["الثلج", 20], ["الشتاء", 15], ["موية باردة", 15], ["تيار هواء", 5], ["رعدة", 5]] },
+        { q: "19. شيء تطلبه من أخوك وهو طالع؟", a: [["عشاء معك", 40], ["شاحن", 20], ["بيبسي/مشروب", 15], ["فلوس", 10], ["جب لي شيء معك", 10], ["خذني معك", 5]] },
+        { q: "20. شيء تسويه إذا جيت تصور صورة رسمية؟", a: [["تعدل الشماغ", 40], ["تعدل جلستك", 20], ["تبتسم غصب", 15], ["تشد ظهرك", 10], ["ترفع راسك", 10], ["تمسح وجهك", 5]] },
+        { q: "21. أكلة لازم تكون في كل عرس؟", a: [["مفطح/رز", 50], ["جريش/قرصان", 15], ["سلطة خضراء", 10], ["حلا قهوة", 10], ["صحن فاكهة", 10], ["مقبلات", 5]] },
+        { q: "22. كلمة تقال للشخص اللي 'يمون' بزيادة؟", a: [["يا حليلك", 30], ["ما تستحي؟", 25], ["البيت بيتك", 15], ["خذ راحتك", 10], ["وش تحس فيه؟", 10], ["أوخص يالقوي", 10]] },
+        { q: "23. هدية يرجع الناس يهدونها لغيرهم؟", a: [["طقم عطور", 40], ["بخور/عود", 20], ["ساعة يد", 15], ["درع تذكاري", 10], ["بوكس شوكولاتة", 10], ["طقم فناجيل", 5]] },
+        { q: "24. كلمة تنهي فيها أي سالفة طويلة؟", a: [["هذا اللي صار", 35], ["الله يعين بس", 25], ["ما علينا منه", 15], ["المهم الحين", 10], ["زبدة الكلام", 10], ["يالله حيه", 5]] },
+        { q: "25. شيء تطلبه من المطعم غير الوجبة؟", a: [["كاتشب بزيادة", 30], ["شطة حارة", 25], ["مايونيز", 15], ["منديل معطر", 10], ["كاسة موية", 10], ["ملح وفلفل", 10]] },
+        { q: "26. فاكهة دايم تلقاها في صحن الفواكه؟", a: [["تفاح", 35], ["موز", 25], ["برتقال", 15], ["عنب", 15], ["كمثرى", 5], ["يوسفي", 5]] },
+        { q: "27. اسم 'دلع' مشهور للعيال؟", a: [["حمودي", 35], ["عبودي", 25], ["عزوز", 15], ["دحوم", 15], ["ميمي", 5], ["لولو", 5]] },
+        { q: "28. شيء تشريه من البقالة وأنت صغير؟", a: [["بطاطس عمان", 30], ["سنتوب", 25], ["علك مايوهات", 15], ["فشار", 15], ["ككاو بونجوم", 10], ["ايسكريم", 5]] },
+        { q: "29. شيء تقوله إذا أحد عطس؟", a: [["يرحمكم الله", 50], ["صحة/عافية", 15], ["يرحمك", 10], ["الحمد لله", 10], ["وعليكم السلام", 10], ["أثابكم الله", 5]] },
+        { q: "30. شيء تشربه إذا كنت مصدع؟", a: [["قهوة سوداء", 40], ["بيالة شاي", 25], ["قهوة عربي", 15], ["موية", 10], ["عصير ليمون", 5], ["بيبسي", 5]] },
+        { q: "31. كلمة يقولها المدرس كل يوم؟", a: [["اسكت يا ولد", 40], ["طلعوا كتابكم", 20], ["أنا ما شرحت؟", 15], ["الحصة الجاية اختبار", 10], ["رتبوا الطاولات", 10], ["مسحوا السبورة", 5]] },
+        { q: "32. شيء نسويه بالبر غير الأكل؟", a: [["شب النار", 40], ["لعب كورة", 20], ["سوالف وقصص", 15], ["رمي نبال", 10], ["تصوير سناب", 10], ["النوم", 5]] },
+        { q: "33. جملة يقولها الموظف يبي يصرفك؟", a: [["النظام عطلان", 40], ["تعال بكره", 20], ["عند المدير", 15], ["روح فرع ثاني", 10], ["الموظف في بريك", 10], ["أوراقك ناقصة", 5]] },
+        { q: "34. أشهر قناة تلفزيونية زمان؟", a: [["القناة الأولى", 45], ["MBC 1", 20], ["سبيستون", 15], ["العربية", 10], ["الرياضية", 5], ["طيور الجنة", 5]] },
+        { q: "35. شيء موجود فوق مكتبك؟", a: [["لابتوب/كمبيوتر", 35], ["أقلام", 20], ["أوراق", 15], ["دباسة", 10], ["كوب قهوة", 10], ["كرسي", 10]] },
+        { q: "36. أكثر رياضة مشهورة غير الكورة؟", a: [["المشي", 40], ["السباحة", 20], ["جيم/حديد", 15], ["تنس", 10], ["بادل", 10], ["كرة سلة", 5]] },
+        { q: "37. كلمة يقولها المعلق الرياضي؟", a: [["يا ربااااه", 40], ["هدف هدف هدف", 25], ["جووووول", 15], ["يا سلام سلم", 10], ["مستحيل!", 5], ["على الطاير", 5]] },
+        { q: "38. شيء نستخدمه للكتابة؟", a: [["قلم ناشف", 40], ["كيبورد", 25], ["شاشة جوال", 15], ["طبشور", 10], ["ريشة", 5], ["مرسام", 5]] },
+        { q: "39. تطبيق مستحيل تحذفه من جوالك؟", a: [["واتساب", 45], ["يوتيوب", 20], ["سناب شات", 10], ["تيك توك", 10], ["تويتر/X", 10], ["خرائط جوجل", 5]] },
+        { q: "40. شيء تخاف منه وأنت صغير؟", a: [["الظلام", 40], ["الإبرة/الطبيب", 20], ["المدير", 15], ["أبو رجل مسلوخة", 10], ["الشرطي", 10], ["قطوة سوداء", 5]] }
+    ];
+
+    function startGame() {
+        nameR = document.getElementById('t-right-in').value || "اليمين";
+        nameL = document.getElementById('t-left-in').value || "اليسار";
+        document.getElementById('label-right').innerText = nameR;
+        document.getElementById('label-left').innerText = nameL;
+        document.getElementById('setup-screen').style.display = 'none';
+        loadQ();
+    }
+
+    function loadQ() {
+        resetX();
+        const qData = questions[currentIdx];
+        document.getElementById('q-text').innerText = qData.q;
+        const grid = document.getElementById('ans-grid');
+        grid.innerHTML = '';
+        qData.a.forEach((item, i) => {
+            const slot = document.createElement('div');
+            slot.className = 'answer-slot';
+            slot.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front">${i + 1}</div>
+                    <div class="card-back">
+                        <div>${item[0]} <b>(${item[1]})</b></div>
+                        <div class="point-btns">
+                            <button class="btn-add btn-r" onclick="addPts('R', ${item[1]}, event)">+ ${nameR}</button>
+                            <button class="btn-add btn-l" onclick="addPts('L', ${item[1]}, event)">+ ${nameL}</button>
+                        </div>
+                    </div>
+                </div>`;
+            slot.onclick = function() { this.classList.add('revealed'); };
+            grid.appendChild(slot);
+        });
+        window.scrollTo(0, 0);
+    }
+
+    function transferPoints(side) {
+        let pts = parseInt(prompt("النقاط؟"));
+        if (!pts) return;
+        if (side === 'R') { scoreR -= pts; scoreL += pts; }
+        else { scoreL -= pts; scoreR += pts; }
+        updateScore();
+    }
+
+    function updateScore() {
+        document.getElementById('val-right').innerText = scoreR;
+        document.getElementById('val-left').innerText = scoreL;
+    }
+
+    function toggleX(el) { el.classList.toggle('active'); }
+    function resetX() { document.querySelectorAll('.x-mark').forEach(x => x.classList.remove('active')); }
+
+    function addPts(side, pts, e) {
+        e.stopPropagation();
+        if (side === 'R') scoreR += pts; else scoreL += pts;
+        updateScore();
+        e.target.parentElement.style.visibility = 'hidden';
+    }
+
+    function nextQ() { if (currentIdx < questions.length - 1) { currentIdx++; loadQ(); } }
+    function prevQ() { if (currentIdx > 0) { currentIdx--; loadQ(); } }
+</script>
+</body>
+</html>
